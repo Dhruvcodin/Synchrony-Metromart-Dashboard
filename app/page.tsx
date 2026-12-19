@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Navbar, { SECTIONS } from "@/components/Navbar";
 import ExecutiveOverview from "@/components/sections/ExecutiveOverview";
 import DataExplorer from "@/components/sections/DataExplorer";

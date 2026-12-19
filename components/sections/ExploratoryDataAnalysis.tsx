@@ -8,24 +8,15 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
-} from "recharts";
+  } from "recharts";
 import {
-  Users,
-  CreditCard,
-  Calendar,
-  AlertCircle,
   TrendingUp,
-  Percent,
   CheckCircle2,
-  FileText,
-} from "lucide-react";
+  } from "lucide-react";
 import {
   EDA_CUSTOMER_DEMOGRAPHICS,
   EDA_TRANSACTIONS,
@@ -33,7 +24,7 @@ import {
 } from "@/lib/data/dataset";
 import { formatNumber, formatINR } from "@/lib/utils";
 
-const COLORS = ["#0B1B3D", "#F59E0B", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#14B8A6", "#6366F1", "#F97316", "#64748B"];
+
 
 export default function ExploratoryDataAnalysis() {
   const [activeTab, setActiveTab] = useState<"customers" | "transactions">("customers");
@@ -51,7 +42,7 @@ export default function ExploratoryDataAnalysis() {
             <span>Exploratory Data Analysis</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Empirical findings from Google Colab on portfolio demographics, transaction patterns, and data integrity
+            Empirical findings from the case datasets on portfolio demographics, transaction patterns, and data integrity
           </p>
         </div>
 
@@ -93,10 +84,10 @@ export default function ExploratoryDataAnalysis() {
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-              <div className="text-xs text-slate-500 font-medium">Active Card Accounts</div>
-              <div className="text-2xl font-extrabold text-emerald-600 mt-1">82.97%</div>
+              <div className="text-xs text-slate-500 font-medium">Open Cards (with open date)</div>
+              <div className="text-2xl font-extrabold text-emerald-600 mt-1">30,500</div>
               <div className="text-xs text-slate-500 mt-1">
-                37,336 cards active with no close date
+                67.8% of customers; no close date
               </div>
             </div>
 
@@ -133,7 +124,7 @@ export default function ExploratoryDataAnalysis() {
                     <XAxis dataKey="range" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v / 1000}k`} />
                     <Tooltip
-                      formatter={(val: any) => [`${formatNumber(val)} customers`, "Count"]}
+                      formatter={(val) => [`${formatNumber(Number(val))} customers`, "Count"]}
                       contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 12 }}
                     />
                     <Bar dataKey="count" fill="#0B1B3D" radius={[4, 4, 0, 0]} name="Customers" />
@@ -173,7 +164,7 @@ export default function ExploratoryDataAnalysis() {
                         <Cell fill="#0B1B3D" />
                       </Pie>
                       <Tooltip
-                        formatter={(val: any) => [`${formatNumber(val)} (${((Number(val)/45000)*100).toFixed(1)}%)`, ""]}
+                        formatter={(val) => [`${formatNumber(Number(val))} (${((Number(val)/45000)*100).toFixed(1)}%)`, ""]}
                         contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                       />
                     </PieChart>
@@ -207,7 +198,7 @@ export default function ExploratoryDataAnalysis() {
                         <Cell fill="#EC4899" />
                       </Pie>
                       <Tooltip
-                        formatter={(val: any) => [`${formatNumber(val)} (${((Number(val)/45000)*100).toFixed(1)}%)`, ""]}
+                        formatter={(val) => [`${formatNumber(Number(val))} (${((Number(val)/45000)*100).toFixed(1)}%)`, ""]}
                         contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                       />
                     </PieChart>
@@ -223,7 +214,7 @@ export default function ExploratoryDataAnalysis() {
                 </div>
               </div>
               <p className="text-xs text-slate-600 mt-3 border-t border-slate-100 pt-2 leading-relaxed">
-                Prime membership penetration is high (almost 60%). Since Prime cardholders are entitled to 5% Grocery and 3% Electronics rewards, their declining SoW indicates an engagement or UX friction bottleneck rather than a rewards gap.
+                Prime membership penetration is high (almost 60%). Since Prime cardholders are entitled to 5% Grocery and 3% Electronics rewards, their declining SoW suggests that reward size alone is not the whole story. Checkout friction, returns and card readiness are hypotheses we test.
               </p>
             </div>
           </div>
@@ -244,18 +235,18 @@ export default function ExploratoryDataAnalysis() {
               </div>
 
               <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
-                <div className="font-bold text-slate-900">Active Accounts without Close Date</div>
-                <div className="text-xl font-extrabold text-emerald-600 mt-1">37,336 Cards (82.97%)</div>
+                <div className="font-bold text-slate-900">Open Card Records (open date, no close date)</div>
+                <div className="text-xl font-extrabold text-emerald-600 mt-1">30,500 Records (67.8%)</div>
                 <p className="text-slate-600 mt-1 text-[11px] leading-relaxed">
-                  Accounts with an open date and no close date remain open and eligible across the entire FY2025–FY2026 analytical window.
+                  The 37,336 blank close-date rows include 6,836 non-cardholders with no open date—never treat all 37,336 as active. An open record also does <strong>not</strong> verify activation, available limit, or authorization readiness.
                 </p>
               </div>
 
               <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
                 <div className="font-bold text-slate-900">Closed Card Window Enforcement</div>
-                <div className="text-xl font-extrabold text-slate-700 mt-1">828 Closed Cards</div>
+                <div className="text-xl font-extrabold text-slate-700 mt-1">7,664 Closed Cards</div>
                 <p className="text-slate-600 mt-1 text-[11px] leading-relaxed">
-                  Transactions occurring after a customer&apos;s Credit_Card_Closed_Date are strictly excluded from SoW denominators, preventing artificial dilution.
+                  1,704 closed before Aug 2024; 5,815 closed within Aug 2024–Jul 2026; 145 closed after Jul 2026 (5,960 on/after Aug 2024). Sum reconciles to 45,000 master records (6,836 + 30,500 + 7,664).
                 </p>
               </div>
             </div>
@@ -305,7 +296,7 @@ export default function ExploratoryDataAnalysis() {
                   <XAxis type="number" tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} tick={{ fontSize: 11 }} />
                   <YAxis dataKey="category" type="category" tick={{ fontSize: 11 }} width={120} />
                   <Tooltip
-                    formatter={(val: any) => [formatINR(Number(val)), "Net Spend"]}
+                    formatter={(val) => [formatINR(Number(val)), "Net Spend"]}
                     contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 12 }}
                   />
                   <Bar dataKey="netSpend" fill="#0B1B3D" radius={[0, 4, 4, 0]} name="Net Spend (units)" />
@@ -336,7 +327,7 @@ export default function ExploratoryDataAnalysis() {
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <h3 className="font-bold text-slate-900 text-sm mb-3">Portfolio Payment Method Distribution (2-Year Aggregation)</h3>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              {txData.payments.map((p, idx) => (
+              {txData.payments.map((p) => (
                 <div key={p.method} className="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
                   <div className="text-[11px] font-medium text-slate-500">{p.method}</div>
                   <div className="text-base font-extrabold text-slate-900 mt-1">{formatINR(p.netSpend)}</div>
@@ -348,7 +339,7 @@ export default function ExploratoryDataAnalysis() {
               ))}
             </div>
             <p className="text-xs text-slate-600 mt-3 pt-2 border-t border-slate-100 leading-relaxed">
-              <strong>Critical Insight:</strong> MetroMart Wallet commands the largest share of net spend at MetroMart (435.6M units / 39.8%), followed by Cash/UPI at 260.2M units (23.8%). HSIC Bank Credit Card captures only 154.6M units (14.1% of portfolio net spend across all shoppers), trailing behind debit and competing cards combined.
+              <strong>Critical Insight (all 444,118 records, before the active-card filter used for SoW, so shares differ slightly from the SoW tab):</strong> MetroMart Wallet commands the largest share of net spend at MetroMart (435.6M units / 39.8%), followed by Cash/UPI at 260.2M units (23.8%). HSIC Bank Credit Card captures only 154.6M units (14.1% of portfolio net spend across all shoppers), trailing behind debit and competing cards combined.
             </p>
           </div>
         </div>

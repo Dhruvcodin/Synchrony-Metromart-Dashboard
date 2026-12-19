@@ -12,24 +12,44 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
+  ReferenceLine,
 } from "recharts";
 import {
   TrendingDown,
   TrendingUp,
   Percent,
-  Calendar,
   AlertTriangle,
-  ArrowRight,
   Info,
   CheckCircle2,
 } from "lucide-react";
 import {
+  FINAL_DATA,
   OVERALL_SOW_CHANGE,
   DECLINING_COHORT_SOW_CHANGE,
   YOY_MONTHLY_COMPARISON,
-  FY25_MONTHLY_SOW,
-  FY26_MONTHLY_SOW,
-} from "@/lib/data/dataset";
+  } from "@/lib/data/dataset";
+
+const GROUP_LINES: { key: string; label: string; color: string; dashed?: boolean }[] = [
+  { key: "1 Welcome Back", label: "1 High-value decliners (D)", color: "#F59E0B" },
+  { key: "2 Shop With Confidence", label: "2 Checkout switchers (A+B)", color: "#8B5CF6" },
+  { key: "3 One Lane", label: "3 Card switchers (C)", color: "#3B82F6" },
+  { key: "4 Green Light", label: "4 Dormant cardholders (E)", color: "#64748B", dashed: true },
+  { key: "Healthy (no action)", label: "Healthy / monitor only (F)", color: "#10B981" },
+];
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const CLIFF_DATA = (() => {
+  const months = Array.from(new Set(FINAL_DATA.monthlyHsicSowByGroup.map((r) => r.month))).sort();
+  return months.map((m) => {
+    const [yy, mm] = m.split("-");
+    const row: Record<string, string | number | null> = { month: `${MONTH_LABELS[Number(mm) - 1]} ${yy.slice(2)}` };
+    GROUP_LINES.forEach((g) => {
+      const hit = FINAL_DATA.monthlyHsicSowByGroup.find((r) => r.month === m && r.group === g.key);
+      row[g.key] = hit && hit.hsicSowPct !== null ? hit.hsicSowPct : null;
+    });
+    return row;
+  });
+})();
 
 export default function ShareOfWallet() {
   const [selectedSubTab, setSelectedSubTab] = useState<"portfolio" | "monthly" | "declining">("portfolio");
@@ -78,7 +98,7 @@ export default function ShareOfWallet() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Declining Cohort (10,498)
+            Decliners (8,758)
           </button>
         </div>
       </div>
@@ -90,7 +110,7 @@ export default function ShareOfWallet() {
           <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-4 flex items-start space-x-3">
             <Info className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
             <div className="text-xs text-slate-700 leading-relaxed">
-              <strong className="text-slate-900">Portfolio Share of Wallet Shift:</strong> Across all active HSIC cardholders shopping at MetroMart, HSIC card share declined by <strong className="text-rose-600">-9.46 percentage points</strong> (from 28.97% in FY2025 to 19.51% in FY2026). Cash/UPI gained <strong className="text-emerald-600">+4.48 pp</strong>, MetroMart Wallet gained <strong className="text-emerald-600">+1.27 pp</strong>, and competing cards expanded by <strong className="text-emerald-600">+3.71 pp</strong> combined.
+              <strong className="text-slate-900">Portfolio Share of Wallet Shift:</strong> Across valid customer-years in the portfolio, HSIC card share declined by <strong className="text-rose-600">-9.46 percentage points</strong> (from 28.97% in FY2025 to 19.51% in FY2026). Cash/UPI gained <strong className="text-emerald-600">+4.48 pp</strong>, MetroMart Wallet gained <strong className="text-emerald-600">+1.27 pp</strong>, and competing cards expanded by <strong className="text-emerald-600">+3.71 pp</strong> combined.
             </div>
           </div>
 
@@ -185,7 +205,7 @@ export default function ShareOfWallet() {
                       />
                       <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                       <Tooltip
-                        formatter={(val: any) => [`${val}%`, ""]}
+                        formatter={(val) => [`${val}%`, ""]}
                         contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                       />
                       <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
@@ -245,7 +265,7 @@ export default function ShareOfWallet() {
                     <XAxis dataKey="month" tick={{ fontSize: 11, fontWeight: "bold" }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                     <Tooltip
-                      formatter={(val: any, name: any) => [`${Number(val).toFixed(2)}%`, name]}
+                      formatter={(val, name) => [`${Number(val).toFixed(2)}%`, name]}
                       contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                     />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -262,7 +282,7 @@ export default function ShareOfWallet() {
                     <XAxis dataKey="month" tick={{ fontSize: 11, fontWeight: "bold" }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                     <Tooltip
-                      formatter={(val: any, name: any) => [`${Number(val).toFixed(2)}%`, name]}
+                      formatter={(val, name) => [`${Number(val).toFixed(2)}%`, name]}
                       contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                     />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -320,11 +340,11 @@ export default function ShareOfWallet() {
               <span>Critical Silent Attrition Diagnosis</span>
             </div>
             <h3 className="text-xl font-bold mt-1 text-white">
-              The 10,498 Declining-HSIC Customer Cohort
+              The 8,758 Decliners (HSIC Share Fell by 10 pp or More)
             </h3>
             <p className="text-xs text-slate-300 mt-2 leading-relaxed max-w-4xl">
-              While the overall portfolio HSIC share declined by 9.46 pp, isolating the <strong className="text-white">10,498 active cardholders</strong> whose individual HSIC SoW declined reveals an acute collapse: HSIC share plunged from <strong className="text-amber-400">43.15%</strong> to <strong className="text-rose-400">9.98%</strong> (a loss of <strong className="text-rose-400">-33.17 pp</strong>).
-              Critically, these customers did not abandon MetroMart—they reallocated their spending directly into <strong className="text-white">MetroMart Wallet (+13.03 pp)</strong> and <strong className="text-white">Cash/UPI (+10.93 pp)</strong>.
+              While the portfolio of valid customer-years declined by 9.46 pp (28.97% → 19.51%), the <strong className="text-white">8,758 fixed-cohort decliners</strong> (≥10 pp drop) plunged from <strong className="text-amber-400">48.88%</strong> to <strong className="text-rose-400">9.59%</strong> (<strong className="text-rose-400">-39.29 pp</strong> raw net weighted).
+              Payment mix shifted sharply into <strong className="text-white">MetroMart Wallet (+16.23 pp)</strong>, <strong className="text-white">Cash/UPI (+12.49 pp)</strong>, <strong className="text-white">other-bank credit (+5.76 pp)</strong>, and <strong className="text-white">debit (+4.82 pp)</strong>; total MetroMart spend also fell in G2 (−21%) and G3 (−34%) while rising in G1 (+73%).
             </p>
           </div>
 
@@ -334,7 +354,7 @@ export default function ShareOfWallet() {
               <div>
                 <div className="p-4 border-b border-slate-100">
                   <h4 className="font-bold text-slate-900 text-sm">Declining Cohort SoW Change</h4>
-                  <p className="text-xs text-slate-500">Net Sales Share (%) by Payment Method for the 10,498 decliners</p>
+                  <p className="text-xs text-slate-500">Net Sales Share (%) by Payment Method for the 8,758 decliners</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -376,7 +396,7 @@ export default function ShareOfWallet() {
                               {row.changePp > 0 ? `+${row.changePp.toFixed(2)}` : row.changePp.toFixed(2)} pp
                             </td>
                             <td className="px-4 py-3 text-center text-xs font-semibold text-slate-700">
-                              {isHSIC ? "Source (-33.2 pp)" : `+${((row.changePp / 33.17) * 100).toFixed(0)}% of lost share`}
+                              {isHSIC ? "Source (-39.3 pp)" : `+${((row.changePp / 39.29) * 100).toFixed(0)}% of lost share`}
                             </td>
                           </tr>
                         );
@@ -386,7 +406,7 @@ export default function ShareOfWallet() {
                 </div>
               </div>
               <div className="p-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500">
-                10,498 qualifying cardholders with verified active card periods and positive baseline spend.
+                8,758 customers with recorded card windows, positive spend in both years and an HSIC SoW fall of at least 10 pp.
               </div>
             </div>
 
@@ -408,7 +428,7 @@ export default function ShareOfWallet() {
                       />
                       <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                       <Tooltip
-                        formatter={(val: any) => [`${val}%`, ""]}
+                        formatter={(val) => [`${val}%`, ""]}
                         contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
                       />
                       <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
@@ -419,12 +439,43 @@ export default function ShareOfWallet() {
                 </div>
               </div>
               <div className="mt-3 p-2.5 bg-slate-50 rounded border border-slate-100 text-xs text-slate-700">
-                <strong>Migration Breakdown:</strong> Out of the 33.17 pp HSIC share drop, <strong>39.3% went to MetroMart Wallet</strong>, <strong>33.0% went to Cash/UPI</strong>, and <strong>27.7% went to Debit and Other Bank Credit Cards</strong>.
+                <strong>Migration Breakdown:</strong> Out of the 39.29 pp HSIC share drop, <strong>41.3% went to MetroMart Wallet</strong>, <strong>31.8% went to Cash/UPI</strong>, and <strong>26.9% went to Debit and Other Bank Credit Cards</strong>.
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* AUG 2025 CLIFF */}
+      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h3 className="font-bold text-slate-900 text-sm">The August 2025 Cliff: HSIC Share by Month and Customer Group</h3>
+          <p className="text-xs text-slate-500">
+            Monthly HSIC share of each group&apos;s MetroMart net spend, Aug 2024 to Jul 2026
+          </p>
+        </div>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={CLIFF_DATA} margin={{ top: 10, right: 20, left: -10, bottom: 10 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+              <XAxis dataKey="month" tick={{ fontSize: 10 }} minTickGap={22} />
+              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+              <Tooltip
+                formatter={(val, name) => [`${Number(val).toFixed(1)}%`, name]}
+                contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 11 }}
+              />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <ReferenceLine x="Aug 25" stroke="#EF4444" strokeDasharray="4 4" label={{ value: "Aug 2025", fill: "#EF4444", fontSize: 10, position: "top" }} />
+              {GROUP_LINES.map((g) => (
+                <Line key={g.key} type="monotone" dataKey={g.key} name={g.label} stroke={g.color} strokeWidth={2.5} dot={false} connectNulls />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+          <strong>What it shows:</strong> The three decliner groups averaged about 46&ndash;55% HSIC share until July 2025, then dropped to about 8&ndash;12% from August 2025. Over the same months, healthy customers rose from about 18% to 41%, which is why the portfolio total looks smooth. The change is unexplained. Check data, payment systems and policy, eligibility and selection effects. Negative shares reflect net returns.
+        </p>
+      </div>
 
       {/* CALCULATION ACCURACY & METHODOLOGY INTEGRATION */}
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
@@ -439,11 +490,11 @@ export default function ShareOfWallet() {
           </div>
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
             <strong className="text-slate-900 block mb-1">Active Card Window Rule</strong>
-            Transactions are only evaluated for the precise interval during which the customer maintained an active, open HSIC account.
+            Use inclusive open and close dates. An open record cannot confirm authorization or available credit.
           </div>
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
             <strong className="text-slate-900 block mb-1">Return Treatment</strong>
-            Returns subtract from net sales dollar amount, but count as 0 transactions in transaction volume aggregations.
+            Returns subtract from net sales in source units, but count as 0 transactions in transaction volume aggregations.
           </div>
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
             <strong className="text-slate-900 block mb-1">Portfolio vs Individual SoW</strong>

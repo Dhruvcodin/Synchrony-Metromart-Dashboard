@@ -6,20 +6,13 @@ import {
   CreditCard,
   TrendingDown,
   ArrowRight,
-  ShieldAlert,
-  Wallet,
-  Smartphone,
   Layers,
   Target,
-  Sparkles,
-  CheckCircle2,
-  HelpCircle,
   Clock,
   Split,
-  Eye,
-} from "lucide-react";
+  } from "lucide-react";
 import { EXECUTIVE_OVERVIEW_DATA, FIXED_COHORT_SUMMARY } from "@/lib/data/dataset";
-import { formatNumber, formatUnits } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 
 interface ExecutiveOverviewProps {
   onNavigate: (sectionId: string) => void;
@@ -28,11 +21,11 @@ interface ExecutiveOverviewProps {
 export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps) {
   const workflowStages = [
     { id: "explorer", label: "Original Data", desc: "4 Core CSV Datasets", sub: "45K Customers & 444K Transactions" },
-    { id: "eda", label: "Colab EDA", desc: "Demographics & Dynamics", sub: "Active periods & net sales rules" },
-    { id: "sow", label: "Share of Wallet", desc: "FY25 vs FY26 Erosion", sub: "-9.46 pp portfolio SoW drop" },
-    { id: "segmentation", label: "6 Customer Segments", desc: "20,779 Fixed Cohort", sub: "8,758 Decliners & 4,830 Low-SoW" },
-    { id: "strategies", label: "Reward at Register", desc: "Two-Layer Strategy & Pilot", sub: "Layer 1 Visibility + Layer 2 RCT" },
-    { id: "financial-models", label: "Financial Models", desc: "Scenario ROI & Break-Even", sub: "1.607% Margin & Prime Warning" },
+    { id: "eda", label: "Exploratory Analysis", desc: "Demographics & Dynamics", sub: "Active periods & net sales rules" },
+    { id: "sow", label: "Share of Wallet", desc: "FY25 vs FY26 Erosion", sub: "-9.46 pp portfolio • Aug 2025 cliff" },
+    { id: "segmentation", label: "4 Customer Groups", desc: "20,779 Fixed Cohort", sub: "8,758 Decliners & 4,830 Dormant" },
+    { id: "strategies", label: "4 Strategies", desc: "Targeted Offers & Pilot Gates", sub: "Win back, protect, switch, activate" },
+    { id: "financial-models", label: "Financial Models", desc: "Payback & Sensitivity", sub: "3% assumption, 2–4% range" },
   ];
 
   return (
@@ -50,16 +43,15 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             MetroMart × HSIC Customer Analytics
           </h1>
           <p className="text-base sm:text-lg text-slate-300 font-medium">
-            Understanding Share of Wallet Decline and Evaluating the &ldquo;Reward at the Register&rdquo; Strategy
+            Understanding the Share of Wallet Decline and Winning Customers Back with Four Targeted Strategies
           </p>
           <div className="pt-2 text-sm text-slate-300 leading-relaxed border-t border-slate-800/80">
             <span className="text-amber-300 font-semibold">The Core Business Problem:</span> MetroMart customers continue
             to shop actively at MetroMart Inc., but the HSIC co-branded card share of their MetroMart spend has declined
             sharply. Alternative payment methods (MetroMart Wallet, Cash/UPI, and competing bank cards) have gained share.
-            The data demonstrates <em>where</em> spending migrated, but not necessarily <em>why</em>. Rather than rolling out
-            a blanket cash incentive that risks severe deadweight costs, we introduce a disciplined two-layer strategy:
-            first making existing contractual rewards visible at the point of sale, offering a capped incentive only to
-            eligible non-responders, and proving true incremental uplift via a randomized controlled pilot.
+            The data shows <em>where</em> spending moved, not necessarily <em>why</em>.
+            Monthly HSIC share averaged about 46&ndash;55% in the three decliner groups until July 2025, then fell to about 8&ndash;12% from August 2025.
+            Test four proposed interventions against randomized controls before scaling. The August change remains unexplained.
           </div>
         </div>
       </div>
@@ -139,120 +131,86 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="text-xl font-extrabold text-slate-900 mt-1">
               28.97% ➔ 19.51%
             </div>
-            <div className="text-[11px] text-rose-600 font-bold mt-1">-9.46 pp Portfolio Shift</div>
+            <div className="text-[11px] text-rose-600 font-bold mt-1">-9.46 pp valid customer-years</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">Distinct from Aug 2025 group cliff</div>
           </div>
 
           {/* Card 5 */}
           <div className="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/30 shadow-sm">
-            <div className="text-xs text-rose-700 font-medium">Target Decliners (A–D)</div>
+            <div className="text-xs text-rose-700 font-medium">Decliners (≥10 pp drop)</div>
             <div className="text-xl font-extrabold text-rose-600 mt-1">
               {formatNumber(FIXED_COHORT_SUMMARY.declinersTotal)}
             </div>
-            <div className="text-[11px] text-rose-600 mt-1">Decline ≥10 pp (120M spend)</div>
+            <div className="text-[11px] text-rose-600 mt-1">53.2M historical gap · groups 1–3</div>
           </div>
 
           {/* Card 6 */}
           <div className="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/20 shadow-sm">
-            <div className="text-xs text-amber-800 font-medium">Persistently Low (E)</div>
+            <div className="text-xs text-amber-800 font-medium">Dormant Cardholders</div>
             <div className="text-xl font-extrabold text-amber-700 mt-1">
               {formatNumber(FIXED_COHORT_SUMMARY.persistentlyLowTotal)}
             </div>
-            <div className="text-[11px] text-amber-800 mt-1">SoW &lt;10% in Both FYs</div>
+            <div className="text-[11px] text-amber-800 mt-1">73.1% zero clipped SoW</div>
           </div>
 
           {/* Card 7 */}
           <div className="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
-            <div className="text-xs text-emerald-800 font-medium">Improvers / Stable</div>
+            <div className="text-xs text-emerald-800 font-medium">Healthy / Monitor Only</div>
             <div className="text-xl font-extrabold text-emerald-700 mt-1">
-              {formatNumber(FIXED_COHORT_SUMMARY.improversTotal)}
+              {formatNumber(FIXED_COHORT_SUMMARY.healthyTotal ?? FIXED_COHORT_SUMMARY.improversTotal)}
             </div>
-            <div className="text-[11px] text-emerald-700 mt-1">SoW 14.3% ➔ 40.5% (No offer)</div>
+            <div className="text-[11px] text-emerald-700 mt-1">No action / no offer</div>
           </div>
         </div>
       </div>
 
-      {/* The Core Strategy Presentation: "Reward at the Register" */}
+      {/* Four Strategies */}
       <div className="bg-white rounded-2xl p-6 border-2 border-amber-400/40 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div className="flex items-center space-x-2.5">
             <div className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-black text-sm">
-              R
+              4
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                Core Strategy: &ldquo;Reward at the Register&rdquo;
-              </h2>
+              <h2 className="text-base font-extrabold text-slate-900">Four Strategies, One Per Customer Group</h2>
               <p className="text-xs text-slate-500">
-                Make existing contractual rewards visible at the moment of payment; offer extra rewards only to eligible non-responders.
+                Each pilot tests a different explanation. The 53.2M units represent a rounded historical share gap on FY26 spend. Recovery is uncertain.
               </p>
             </div>
           </div>
           <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto">
-            Provisional Design • Subject to Risk &amp; Finance Approval
+            Every offer has a random control group and stop-gates
           </span>
         </div>
 
-        {/* Two Layer Architecture Visualization */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-          {/* Layer 1 Box */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-900">
-                <Eye className="w-3.5 h-3.5" />
-                <span>Layer 1: Reward Visibility</span>
-              </span>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Zero Extra Reward Cost
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-slate-900">Reward Preview &amp; Missed Cashback Meter</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Display an estimate of the HSIC rewards a cardholder could earn on their current eligible basket at checkout,
-              plus a monthly &ldquo;Missed Cashback Meter&rdquo; estimating rewards that eligible MetroMart purchases paid with
-              other methods could have earned under existing contractual rates (5% Prime Grocery, 3% Prime Electronics, 1% Other).
-            </p>
-            <div className="p-2.5 bg-white rounded-lg border border-slate-200 text-[11px] text-slate-700 italic">
-              &ldquo;Your eligible MetroMart purchases made using other payment methods could have earned approximately 510 units in HSIC rewards. This is an estimate, not a credit.&rdquo;
-            </div>
-          </div>
-
-          {/* Layer 2 Box */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Layer 2: Capped Incremental Incentive</span>
-              </span>
-              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                Eligible Non-Responders Only
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-slate-900">Controlled Non-Responder Incentive (RCT)</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Offered strictly to cardholders who showed no response to Layer 1 during the initial 8-week test window.
-              Provides a tightly capped <strong>0.5% bonus</strong> on positive incremental HSIC spend above an 8-week baseline,
-              capped at <strong>25 source units per customer</strong> and a total payout ceiling of <strong>25,000 source units</strong>.
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
-              <div className="bg-white p-2 rounded border border-slate-200">
-                <span className="text-slate-500 block">Eligibility Gate:</span>
-                <span className="font-semibold text-slate-800">≥1,500 units pre-period non-HSIC spend</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          {[
+            { n: "1", name: "Welcome Back", who: "High-value decliners", cnt: "1,722", lever: "Bot call, then instant credit on a 5,000+ HSIC payment (Prime 120–180, Non-Prime 100–150)." },
+            { n: "2", name: "Shop With Confidence", who: "Checkout switchers", cnt: "4,751", lever: "Instant refunds, longer returns and price protection on HSIC payments of 2,500+." },
+            { n: "3", name: "One Lane", who: "Card switchers", cnt: "2,285", lever: "Pick-your-perk on 3,000+ big-ticket purchases: credit 50, no-cost instalments or extended warranty." },
+            { n: "4", name: "Green Light, Then Reward", who: "Dormant cardholders", cnt: "4,830", lever: "60-second card health check first; a small first-use credit (5 / 8 / 12) only after the card is ready." },
+          ].map((st) => (
+            <div key={st.n} className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+                  Strategy {st.n}
+                </span>
+                <span className="text-[11px] font-bold text-slate-700">{st.cnt} customers</span>
               </div>
-              <div className="bg-white p-2 rounded border border-slate-200">
-                <span className="text-slate-500 block">Risk Guardrail:</span>
-                <span className="font-semibold text-rose-700">No extra rewards on Prime Grocery</span>
-              </div>
+              <h3 className="text-sm font-bold text-slate-900">{st.name}</h3>
+              <div className="text-[11px] font-semibold text-slate-500">{st.who}</div>
+              <p className="text-xs text-slate-600 leading-relaxed">{st.lever}</p>
             </div>
-          </div>
+          ))}
         </div>
 
         <div className="pt-2 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between border-t border-slate-100 gap-2">
-          <span>Controlled via a 4-Stage Randomized Controlled Trial (RCT) against an uncontacted holdout control group.</span>
+          <span>The 7,191 customers in the monitor group get no offer.</span>
           <button
             onClick={() => onNavigate("strategies")}
             className="font-bold text-amber-600 hover:text-amber-700 inline-flex items-center space-x-1"
           >
-            <span>Explore Pilot Timeline &amp; Protocol</span>
+            <span>Explore the four strategies</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -286,16 +244,16 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 mb-3">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">Separating Decliners from Persistently Low</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Separating Decliners from Dormant Cardholders</h3>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              In the 20,779 fixed cohort, we isolate <strong className="text-slate-900">8,758 acute decliners (A–D)</strong> whose SoW fell by ≥10 pp from the <strong className="text-slate-900">4,830 persistently low cardholders (E)</strong> who never habituated card usage (SoW &lt;10% in both years). These groups require fundamentally distinct treatments.
+              In the 20,779 fixed cohort, <strong className="text-slate-900">8,758 decliners</strong> saw their HSIC share fall by 10 pp or more. They split into high-value decliners (1,722), checkout switchers (4,751) and card switchers (2,285). A further <strong className="text-slate-900">4,830 dormant cardholders</strong> had persistently low share, and 7,191 healthy customers need no offer. Each group needs a different treatment.
             </p>
           </div>
           <button
             onClick={() => onNavigate("segmentation")}
             className="mt-4 inline-flex items-center text-xs font-semibold text-amber-600 hover:text-amber-700 group"
           >
-            <span>Examine 6-Segment Cohort</span>
+            <span>Examine the 4 Customer Groups</span>
             <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
@@ -306,9 +264,9 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 mb-3">
               <CreditCard className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">The Contractual Advantage Paradox</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Rewards Are Not the Whole Story</h3>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              HSIC offers unmatched contractual rewards: <strong>5% Grocery</strong> &amp; <strong>3% Electronics</strong> for Prime members with zero annual fees. No competing card matches these rates. Since customers are switching anyway, reward size is not the problem—checkout visibility and payment friction are.
+              HSIC pays <strong>5% on Grocery</strong> and <strong>3% on Electronics</strong> for Prime members, and 1% on other purchases and all Non-Prime spend, with no annual fee. Customers still moved to MetroMart Wallet, Cash/UPI and other cards, so we will investigate checkout friction, refund and return handling, and card readiness. We treat these as hypotheses and test them.
             </p>
           </div>
           <button
@@ -326,16 +284,16 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 mb-3">
               <Split className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">Hypothesis-Driven Tailored Interventions</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Four Tailored Strategies</h3>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              Wallet switchers (A) receive basket split nudges; Cash/UPI switchers (B) receive one-tap reminders; competing card switchers (C) receive card comparison meters; high-value decliners (D) receive personal outreach; while stable improvers receive zero offers to avoid deadweight spend.
+              Welcome Back aims to win high-value customers back with a call and an instant credit; Shop With Confidence addresses the fear of returns and refund delays; One Lane makes HSIC the easy choice for big-ticket purchases; Green Light, Then Reward checks that dormant cards work before paying a small first-use reward. Healthy customers receive no offer.
             </p>
           </div>
           <button
             onClick={() => onNavigate("strategies")}
             className="mt-4 inline-flex items-center text-xs font-semibold text-amber-600 hover:text-amber-700 group"
           >
-            <span>Review Strategy Blueprints</span>
+            <span>Review the Strategies</span>
             <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
@@ -346,16 +304,16 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 mb-3">
               <Clock className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">Rigorous RCT Pilot Protocol</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Tested Before Scaled</h3>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              Selecting customers on historical decline introduces regression to the mean. True incremental uplift must be evaluated against an uncontacted 50/50 randomized control group, with a 20% persistence holdout to verify that habit persists after messaging stops.
+              Selecting customers on a past decline invites regression to the mean, so each strategy runs against a random control group inside Prime and Non-Prime. Written checkpoints (week 3, 8, 13 and onward) decide whether to scale, refine or stop, before any large spend.
             </p>
           </div>
           <button
             onClick={() => onNavigate("strategies")}
             className="mt-4 inline-flex items-center text-xs font-semibold text-amber-600 hover:text-amber-700 group"
           >
-            <span>View Pilot Protocol</span>
+            <span>View the Checkpoints</span>
             <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
@@ -366,9 +324,9 @@ export default function ExecutiveOverview({ onNavigate }: ExecutiveOverviewProps
             <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 mb-3">
               <Target className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">Financial Models &amp; Margin Guardrails</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Financial Models &amp; the 3% Assumption</h3>
             <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              At an assumed 3.0% gross contribution and 1.393% baseline reward accrual, blended net margin is <strong className="text-slate-900">1.607%</strong>. Full-scale portfolio break-even requires a <strong className="text-slate-900">6.6 pp uplift (~903 units/customer)</strong>. Crucially, Prime Grocery has a negative margin (-2.0%) under standard terms, requiring strict funding verification.
+              The case gives no margin, so we assume a <strong className="text-slate-900">3% contribution</strong> as a provisional starting point and show a 2% / 3% / 4% range. At 3%, Prime Grocery nets about <strong className="text-slate-900">-2%</strong> after its 5% reward, so no extra rewards go on Prime Grocery. Lower margins may prevent payback entirely.
             </p>
           </div>
           <button

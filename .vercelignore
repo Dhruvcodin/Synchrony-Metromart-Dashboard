@@ -1,0 +1,4 @@
+update_materials/
+**/raw_data/
+public/data/* Data.csv
+public/data/* Code.csv
