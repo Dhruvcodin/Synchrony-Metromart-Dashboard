@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CreditCard, TrendingDown, Users, ShieldAlert, Sparkles } from "lucide-react";
+import { TrendingDown, Users, Sparkles } from "lucide-react";
 import { FIXED_COHORT_SUMMARY } from "@/lib/data/dataset";
 import { formatNumber } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
                 </span>
               </div>
               <p className="text-xs text-slate-400 hidden sm:block">
-                Reward at the Register • Two-Layer Strategy &amp; Controlled Pilot
+                Four Targeted Strategies to Win Back Silent Attrition
               </p>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
             <div className="flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-md border border-slate-800">
               <TrendingDown className="w-4 h-4 text-rose-400" />
               <div className="text-right">
-                <div className="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Target Decliners (A–D)</div>
+                <div className="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Decliners</div>
                 <div className="text-xs font-semibold text-rose-400">
                   {formatNumber(FIXED_COHORT_SUMMARY.declinersTotal)} (≥10 pp Drop)
                 </div>
@@ -74,7 +74,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
               <div className="text-right">
                 <div className="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Core Strategy</div>
                 <div className="text-xs font-bold text-amber-400">
-                  Reward at the Register
+                  4 Targeted Strategies
                 </div>
               </div>
             </div>
@@ -90,7 +90,7 @@ export default function Navbar({ activeSection, onNavigate }: NavbarProps) {
               const isActive = activeSection === sec.id;
               return (
                 <button
-                  key={sec.id}
+                  key={sec.id} aria-current={isActive ? "page" : undefined}
                   onClick={() => onNavigate(sec.id)}
                   className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                     isActive

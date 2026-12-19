@@ -5,12 +5,8 @@ import {
   Database,
   Search,
   Download,
-  Filter,
-  ArrowUpDown,
   Calendar,
   AlertCircle,
-  FileSpreadsheet,
-  Check,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -18,9 +14,8 @@ import {
   DATA_EXPLORER_SAMPLES,
   CATEGORY_LOOKUP,
   PAYMENT_LOOKUP,
-  EDA_CUSTOMER_DEMOGRAPHICS,
   EXECUTIVE_OVERVIEW_DATA,
-} from "@/lib/data/dataset";
+  } from "@/lib/data/dataset";
 import { formatNumber, formatINR } from "@/lib/utils";
 
 type DatasetType = "transactions" | "customers" | "segments" | "categories" | "payments";
@@ -42,7 +37,7 @@ export default function DataExplorer() {
       cols: 8,
       dateRange: "Aug 1, 2024 – Jul 31, 2026 (FY2025 & FY2026)",
       missingInfo: "Number_of_Transactions is null in 44,814 records (10.09% - specifically all Return records, per case study rule: returns count as zero transactions)",
-      downloadFile: "/data/Transactions Data.csv",
+      downloadFile: "/data/monthly_portfolio_sow_all_methods.csv",
       columns: [
         { name: "Customer_ID", type: "string", desc: "Customer unique identifier" },
         { name: "Transaction_ID", type: "string", desc: "Unique transaction identifier" },
@@ -59,35 +54,37 @@ export default function DataExplorer() {
       rows: EXECUTIVE_OVERVIEW_DATA.totalCustomers,
       cols: 8,
       dateRange: "Open dates from 2018 to 2026; Close dates through 2026",
-      missingInfo: "Credit_Card_Open_Date, Limit, and APR are missing in 6,836 rows (15.19% unactivated cards). Credit_Card_Closed_Date missing in 37,336 rows (82.97% active open accounts)",
-      downloadFile: "/data/Customer Data.csv",
+      missingInfo: "Credit_Card_Open_Date, Limit, and APR are missing for 6,836 customers (no open date). Credit_Card_Closed_Date is blank for 37,336 customers (30,500 open + 6,836 with no open date). 7,664 have a close date (1,704 before Aug 2024; 5,815 within Aug 2024–Jul 2026; 145 after Jul 2026). Open record does not verify activation or readiness.",
+      downloadFile: "/data/card-records.csv",
       columns: [
         { name: "Customer_ID", type: "string", desc: "Primary key for customer" },
         { name: "Age", type: "integer", desc: "Customer age in years (18–60)" },
         { name: "Gender", type: "string", desc: "Customer gender (Male / Female)" },
         { name: "Membership_Type", type: "string", desc: "MetroMart loyalty tier ('Prime' / 'Non-Prime')" },
         { name: "Credit_Card_Open_Date", type: "date", desc: "Date HSIC co-branded card was opened" },
-        { name: "Credit_Card_Closed_Date", type: "date", desc: "Date HSIC card was closed (null = still active)" },
+        { name: "Credit_Card_Closed_Date", type: "date", desc: "Close date if recorded (blank includes 6,836 with no open date; not guaranteed active)" },
         { name: "Credit_Card_Limit", type: "decimal", desc: "Assigned credit line (100,000 to 300,000 units)" },
         { name: "Credit_Card_APR", type: "decimal", desc: "Annual percentage rate (28.0% to 35.0%)" },
       ],
     },
     segments: {
-      name: "Declining HSIC Customer Segments",
-      rows: EXECUTIVE_OVERVIEW_DATA.decliningCustomersCount,
-      cols: 24,
+      name: "Customer Groups & Strategies",
+      rows: EXECUTIVE_OVERVIEW_DATA.segmentCustomersCount,
+      cols: 10,
       dateRange: "FY2025 vs FY2026 Share of Wallet Comparison",
-      missingInfo: "0 missing values across all 10,498 qualifying cardholders. 100% assigned to mutually exclusive segments (A, B, C, D)",
+      missingInfo: "Updated 20,779-row fixed-cohort segment file (unique anonymized IDs, no PII). Each customer sits in exactly one group (A to F), mapping to one finalized strategy (or No action for F). Table displays a 300-row sample subset; CSV download provides all 20,779 rows.",
       downloadFile: "/data/customer_level_segments.csv",
       columns: [
-        { name: "Customer_ID", type: "string", desc: "Declining cardholder unique ID" },
-        { name: "Total_Net_Spend_FY2025", type: "decimal", desc: "Total MetroMart net spend in FY2025" },
-        { name: "Total_Net_Spend_FY2026", type: "decimal", desc: "Total MetroMart net spend in FY2026" },
-        { name: "HSIC_SoW_FY2025", type: "decimal", desc: "Baseline HSIC Share of Wallet (%)" },
-        { name: "HSIC_SoW_FY2026", type: "decimal", desc: "Recent HSIC Share of Wallet (%)" },
-        { name: "HSIC_Decline_pp", type: "decimal", desc: "Percentage point drop in HSIC SoW" },
-        { name: "Primary_Segment", type: "string", desc: "Mutually exclusive assigned segment (Priority D>A>B>C)" },
-        { name: "Eligible_A / B / C / D", type: "boolean", desc: "Overlapping eligibility flags" },
+        { name: "Customer_ID", type: "string", desc: "Customer unique ID" },
+        { name: "Segment_Code", type: "string", desc: "A Wallet, B Cash/UPI, C Card switchers, D High-value decliners, E Dormant, F Healthy / monitor only" },
+        { name: "Strategy_Number", type: "string", desc: "1 Welcome Back, 2 Shop With Confidence, 3 One Lane, 4 Green Light, Then Reward, None for F" },
+        { name: "Strategy_Name", type: "string", desc: "Finalized strategy label (displayed normalized in UI)" },
+        { name: "Membership_Type", type: "string", desc: "Prime or Non-Prime" },
+        { name: "FY25_Net_Spend", type: "decimal", desc: "Total MetroMart net spend in FY2025" },
+        { name: "FY26_Net_Spend", type: "decimal", desc: "Total MetroMart net spend in FY2026" },
+        { name: "FY25_HSIC_SoW_Pct", type: "decimal", desc: "HSIC Share of Wallet in FY2025 (%)" },
+        { name: "FY26_HSIC_SoW_Pct", type: "decimal", desc: "HSIC Share of Wallet in FY2026 (%)" },
+        { name: "SoW_Change_pp", type: "decimal", desc: "Change in HSIC SoW (percentage points)" },
       ],
     },
     categories: {
@@ -96,7 +93,7 @@ export default function DataExplorer() {
       cols: 2,
       dateRange: "Static Master Dimension",
       missingInfo: "Complete reference table with 0 missing records",
-      downloadFile: "/data/Category Code.csv",
+      downloadFile: "/data/categories.csv",
       columns: [
         { name: "Category_Code", type: "integer", desc: "Lookup ID (1-10)" },
         { name: "Category", type: "string", desc: "Department / merchandise category name" },
@@ -108,7 +105,7 @@ export default function DataExplorer() {
       cols: 2,
       dateRange: "Static Master Dimension",
       missingInfo: "Complete reference table with 0 missing records",
-      downloadFile: "/data/Payment Code.csv",
+      downloadFile: "/data/payments.csv",
       columns: [
         { name: "Payment_Code", type: "integer", desc: "Lookup ID (1-5)" },
         { name: "Payment_Method", type: "string", desc: "Payment channel name" },
@@ -154,13 +151,17 @@ export default function DataExplorer() {
       return (
         searchTerm === "" ||
         s.Customer_ID.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.Primary_Segment.toLowerCase().includes(searchTerm.toLowerCase())
+        s.Segment_Code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        s.Strategy_Name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        s.Membership_Type.toLowerCase().includes(searchTerm.toLowerCase())
       );
     });
   }, [searchTerm]);
 
   // Active records based on dataset
-  const activeRecords = useMemo(() => {
+  type Samples = typeof DATA_EXPLORER_SAMPLES;
+  type Row = Samples[keyof Samples][number] | {Category_Code:string; Category:string} | {Payment_Code:string; Payment_Method:string};
+  const activeRecords = useMemo<Row[]>(() => {
     if (activeDataset === "transactions") return filteredTransactions;
     if (activeDataset === "customers") return filteredCustomers;
     if (activeDataset === "segments") return filteredSegments;
@@ -192,7 +193,7 @@ export default function DataExplorer() {
             <span>Interactive Data Explorer</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Explore schema, data distributions, missing values, sample records, and download datasets
+            Explore schema, data distributions, missing values, fictional customer and transaction examples, and download datasets
           </p>
         </div>
 
@@ -233,7 +234,7 @@ export default function DataExplorer() {
           <div className="text-sm font-bold text-slate-800 mt-1">{meta.dateRange}</div>
           <div className="text-xs text-slate-500 mt-1 flex items-start space-x-1">
             <AlertCircle className="w-3.5 h-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
-            <span className="line-clamp-2">{meta.missingInfo}</span>
+            <span className="leading-relaxed">{meta.missingInfo}</span>
           </div>
         </div>
 
@@ -247,7 +248,7 @@ export default function DataExplorer() {
             <Download className="w-3.5 h-3.5 text-amber-400" />
             <span>Download CSV</span>
           </a>
-          <span className="text-[10px] text-slate-400 mt-1 text-center">Verified source file</span>
+          <span className="text-[10px] text-slate-400 mt-1 text-center">{activeDataset === "customers" ? "Card counts / fictional preview" : activeDataset === "transactions" ? "Monthly payment mix / fictional preview" : "Anonymized case data"}</span>
         </div>
       </div>
 
@@ -260,7 +261,7 @@ export default function DataExplorer() {
             <input
               type="text"
               placeholder={`Search ${meta.name}...`}
-              value={searchTerm}
+              aria-label="Search preview" value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
@@ -274,7 +275,7 @@ export default function DataExplorer() {
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto text-xs">
               {/* Category Filter */}
               <select
-                value={selectedCategory}
+                aria-label="Category" value={selectedCategory}
                 onChange={(e) => {
                   setSelectedCategory(e.target.value);
                   setCurrentPage(1);
@@ -291,7 +292,7 @@ export default function DataExplorer() {
 
               {/* Payment Filter */}
               <select
-                value={selectedPayment}
+                aria-label="Payment method" value={selectedPayment}
                 onChange={(e) => {
                   setSelectedPayment(e.target.value);
                   setCurrentPage(1);
@@ -308,7 +309,7 @@ export default function DataExplorer() {
 
               {/* Type Filter */}
               <select
-                value={selectedType}
+                aria-label="Record type" value={selectedType}
                 onChange={(e) => {
                   setSelectedType(e.target.value);
                   setCurrentPage(1);
@@ -371,13 +372,14 @@ export default function DataExplorer() {
               {activeDataset === "segments" && (
                 <tr>
                   <th className="px-4 py-3">Customer ID</th>
-                  <th className="px-4 py-3">Primary Segment</th>
+                  <th className="px-4 py-3">Group</th>
+                  <th className="px-4 py-3">Strategy</th>
+                  <th className="px-4 py-3">Membership</th>
                   <th className="px-4 py-3 text-right">FY25 Spend</th>
                   <th className="px-4 py-3 text-right">FY26 Spend</th>
                   <th className="px-4 py-3 text-right">HSIC SoW FY25</th>
                   <th className="px-4 py-3 text-right">HSIC SoW FY26</th>
-                  <th className="px-4 py-3 text-right">Decline (pp)</th>
-                  <th className="px-4 py-3 text-center">Eligibility</th>
+                  <th className="px-4 py-3 text-right">Change (pp)</th>
                 </tr>
               )}
               {activeDataset === "categories" && (
@@ -398,13 +400,13 @@ export default function DataExplorer() {
             <tbody className="divide-y divide-slate-100">
               {paginatedRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
                     No matching records found. Try adjusting your search query or filters.
                   </td>
                 </tr>
               ) : (
-                paginatedRecords.map((row: any, idx: number) => {
-                  if (activeDataset === "transactions") {
+                paginatedRecords.map((row, idx: number) => {
+                  if ("Transaction_ID" in row) {
                     const isReturn = row.Transaction_Type?.toLowerCase() === "return";
                     return (
                       <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
@@ -440,13 +442,13 @@ export default function DataExplorer() {
                           {isReturn ? `-${formatINR(row.Transaction_Amount)}` : formatINR(row.Transaction_Amount)}
                         </td>
                         <td className="px-4 py-2.5 text-center text-slate-500">
-                          {row.Number_of_Transactions ?? "0 (Return)"}
+                          {row.Number_of_Transactions || "0 (Return)"}
                         </td>
                       </tr>
                     );
                   }
 
-                  if (activeDataset === "customers") {
+                  if ("Age" in row) {
                     const isPrime = row.Membership_Type === "Prime";
                     return (
                       <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
@@ -466,7 +468,7 @@ export default function DataExplorer() {
                           {row.Credit_Card_Open_Date || <span className="text-slate-400 italic">Not Opened</span>}
                         </td>
                         <td className="px-4 py-2.5 text-slate-600">
-                          {row.Credit_Card_Closed_Date || <span className="text-emerald-600 font-medium">Active (Open)</span>}
+                          {row.Credit_Card_Closed_Date || <span className="text-emerald-600 font-medium">{row.Credit_Card_Open_Date ? "No close date" : "No open date"}</span>}
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium text-slate-900">
                           {row.Credit_Card_Limit ? formatINR(Number(row.Credit_Card_Limit)) : "—"}
@@ -478,45 +480,39 @@ export default function DataExplorer() {
                     );
                   }
 
-                  if (activeDataset === "segments") {
+                  if ("Segment_Code" in row) {
                     return (
                       <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
                         <td className="px-4 py-2.5 font-medium text-slate-900">{row.Customer_ID}</td>
                         <td className="px-4 py-2.5">
                           <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-amber-400">
-                            {row.Primary_Segment}
+                            {row.Segment_Code}
                           </span>
                         </td>
+                        <td className="px-4 py-2.5 text-slate-700">
+                          {row.Strategy_Number === "None" ? row.Strategy_Name : `${row.Strategy_Number}. ${row.Strategy_Name}`}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-600">{row.Membership_Type}</td>
                         <td className="px-4 py-2.5 text-right text-slate-700">
-                          {formatINR(Number(row.Total_Net_Spend_FY2025))}
+                          {formatINR(Number(row.FY25_Net_Spend))}
                         </td>
                         <td className="px-4 py-2.5 text-right font-medium text-slate-900">
-                          {formatINR(Number(row.Total_Net_Spend_FY2026))}
+                          {formatINR(Number(row.FY26_Net_Spend))}
                         </td>
                         <td className="px-4 py-2.5 text-right text-slate-700">
-                          {Number(row.HSIC_SoW_FY2025).toFixed(1)}%
+                          {Number(row.FY25_HSIC_SoW_Pct).toFixed(1)}%
                         </td>
-                        <td className="px-4 py-2.5 text-right font-medium text-rose-600">
-                          {Number(row.HSIC_SoW_FY2026).toFixed(1)}%
+                        <td className="px-4 py-2.5 text-right font-medium text-slate-900">
+                          {Number(row.FY26_HSIC_SoW_Pct).toFixed(1)}%
                         </td>
-                        <td className="px-4 py-2.5 text-right font-bold text-rose-700">
-                          -{Number(row.HSIC_Decline_pp).toFixed(1)} pp
-                        </td>
-                        <td className="px-4 py-2.5 text-center text-[10px] text-slate-500 font-mono">
-                          {[
-                            row.Eligible_A === "True" ? "A" : null,
-                            row.Eligible_B === "True" ? "B" : null,
-                            row.Eligible_C === "True" ? "C" : null,
-                            row.Eligible_D === "True" ? "D" : null,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}
+                        <td className={`px-4 py-2.5 text-right font-bold ${Number(row.SoW_Change_pp) < 0 ? "text-rose-700" : "text-emerald-700"}`}>
+                          {Number(row.SoW_Change_pp) > 0 ? "+" : ""}{Number(row.SoW_Change_pp).toFixed(1)} pp
                         </td>
                       </tr>
                     );
                   }
 
-                  if (activeDataset === "categories") {
+                  if ("Category" in row) {
                     const isHighBenefit = row.Category_Code === "1" || row.Category_Code === "2";
                     return (
                       <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
@@ -535,7 +531,7 @@ export default function DataExplorer() {
                     );
                   }
 
-                  if (activeDataset === "payments") {
+                  if ("Payment_Code" in row) {
                     const isHSIC = row.Payment_Code === "3";
                     return (
                       <tr key={idx} className="hover:bg-slate-50/80 transition-colors">

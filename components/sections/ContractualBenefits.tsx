@@ -8,10 +8,7 @@ import {
   Check,
   Calculator,
   ShieldCheck,
-  Gift,
-  HelpCircle,
-  TrendingUp,
-} from "lucide-react";
+  } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 
 export default function ContractualBenefits() {
@@ -35,8 +32,11 @@ export default function ContractualBenefits() {
   const nonPrimeMonthlyCashback = totalMonthlySpend * 0.01;
   const nonPrimeAnnualCashback = nonPrimeMonthlyCashback * 12;
 
-  // Generic Competitor Card: ~1.0% generic reward
-  const competitorAnnualCashback = annualTotalSpend * 0.01;
+  const handleResetCalc = () => {
+    setGrocerySpend(8000);
+    setElectronicsSpend(5000);
+    setOtherSpend(7000);
+  };
 
   return (
     <div className="space-y-6">
@@ -74,10 +74,10 @@ export default function ContractualBenefits() {
             </div>
 
             <h3 className="text-2xl font-extrabold text-white mb-1">
-              Up to 5% Uncapped Cashback
+              Up to 5% Cashback
             </h3>
             <p className="text-xs text-slate-300 mb-6">
-              Industry-leading cashback rates on essential everyday and high-ticket spend at MetroMart Inc.
+              Higher cashback rates on everyday and high-ticket spend at MetroMart Inc.
             </p>
 
             <div className="space-y-3">
@@ -204,12 +204,14 @@ export default function ContractualBenefits() {
       <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
         <h3 className="font-bold text-slate-900 text-sm mb-2 flex items-center space-x-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Case Study Verified Market Standing: Unmatched Category Reward Rates</span>
+          <span>What the Contract Tells Us: Rewards Alone Do Not Explain the Switch</span>
         </h3>
         <p className="text-xs text-slate-600 leading-relaxed">
-          The official hackathon specification establishes that <strong>no competing credit or debit card in the market matches HSIC&apos;s 5% Grocery and 3% Electronics reward rates at MetroMart Inc.</strong>
-          This creates an analytical paradox: customers are switching to MetroMart Wallet and Cash/UPI despite receiving <em>lower or zero net rewards</em> on those channels. The root driver is not economic reward inferiority, but frictionless stored-value convenience, instant QR scanning, and top-of-wallet inertia.
+          Prime cardholders earn <strong>5% on Grocery and 3% on Electronics</strong> at MetroMart (and 1% on other categories; Non-Prime earns 1%), yet many shifted spend to MetroMart Wallet, Cash/UPI, and other cards. <strong>Competing payment-method reward rates are not available in the dataset</strong>, so we do not assume rivals have weaker rewards. The data shows <em>where</em> spending moved, not <em>why</em>; checkout friction, return handling, and card readiness are hypotheses tested by the four strategies.
         </p>
+        <div className="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900">
+          <strong>Margin Warning (provisional 3% gross contribution):</strong> Prime Grocery&apos;s 5% contractual reward yields <strong>−2.0% net margin</strong> and Prime Electronics&apos; 3% reward yields <strong>0.0% net margin</strong>. Do not add incremental promotional rewards on zero/negative-margin categories without verified co-funding and positive all-in economics.
+        </div>
       </div>
 
       {/* Interactive Rewards Value Calculator */}
@@ -219,7 +221,16 @@ export default function ContractualBenefits() {
             <Calculator className="w-5 h-5 text-amber-500" />
             <h3 className="font-bold text-slate-900 text-base">Interactive Customer Reward Calculator</h3>
           </div>
-          <span className="text-xs text-slate-500 font-medium">Simulate Annual Cashback Value</span>
+          <div className="flex items-center space-x-3">
+            <span className="text-xs text-slate-500 font-medium hidden sm:inline">Simulate Annual Contractual Cashback</span>
+            <button
+              type="button"
+              onClick={handleResetCalc}
+              className="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700"
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -235,7 +246,7 @@ export default function ContractualBenefits() {
                 min="0"
                 max="30000"
                 step="500"
-                value={grocerySpend}
+                aria-label="Grocery spend" value={grocerySpend}
                 onChange={(e) => setGrocerySpend(Number(e.target.value))}
                 className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
               />
@@ -251,7 +262,7 @@ export default function ContractualBenefits() {
                 min="0"
                 max="40000"
                 step="1000"
-                value={electronicsSpend}
+                aria-label="Electronics spend" value={electronicsSpend}
                 onChange={(e) => setElectronicsSpend(Number(e.target.value))}
                 className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
               />
@@ -267,7 +278,7 @@ export default function ContractualBenefits() {
                 min="0"
                 max="30000"
                 step="500"
-                value={otherSpend}
+                aria-label="Other spend" value={otherSpend}
                 onChange={(e) => setOtherSpend(Number(e.target.value))}
                 className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
               />
@@ -304,20 +315,12 @@ export default function ContractualBenefits() {
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center p-2.5 rounded-lg bg-white/5">
-                  <div>
-                    <div className="text-xs font-semibold text-slate-400">Competitor Card</div>
-                    <div className="text-[10px] text-slate-500">Standard 1.00% benchmark</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-base font-medium text-slate-400">{formatINR(competitorAnnualCashback)}/yr</div>
-                  </div>
-                </div>
+
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-amber-300 font-medium">
-              Prime cardholders gain +{formatINR(primeAnnualCashback - competitorAnnualCashback)} more cashback than generic bank cards annually.
+              Competitor benefits are unknown. At 3% gross, Prime Grocery contributes -2% and Electronics 0% before promotions. Require verified funding and positive economics.
             </div>
           </div>
         </div>
@@ -341,22 +344,22 @@ export default function ContractualBenefits() {
               <tr>
                 <td className="px-4 py-2.5 font-semibold text-slate-900">Legal Nature</td>
                 <td className="px-4 py-2.5 text-slate-600">Perpetual cardholder contract terms</td>
-                <td className="px-4 py-2.5 text-slate-600">Time-bound marketing and reactivation offers (45–90 days)</td>
+                <td className="px-4 py-2.5 text-slate-600">Time-bound offers with fixed windows (30–180 days) and stop-gates</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-semibold text-slate-900">Funding Mechanism</td>
-                <td className="px-4 py-2.5 text-slate-600">Built-in interchange revenue sharing model</td>
-                <td className="px-4 py-2.5 text-slate-600">Targeted marketing campaign budget with measurable ROI hurdle</td>
+                <td className="px-4 py-2.5 text-slate-600">Not specified in the case. Finance to confirm who funds the rewards</td>
+                <td className="px-4 py-2.5 text-slate-600">Targeted campaign budget with a payback test (see Financial Models); funding between MetroMart and HSIC to be confirmed</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-semibold text-slate-900">Fulfillment</td>
                 <td className="px-4 py-2.5 text-slate-600">Automatic statement credit in next billing cycle</td>
-                <td className="px-4 py-2.5 text-slate-600">Milestone gift vouchers, instant bill waivers, &amp; bonus reload credits</td>
+                <td className="px-4 py-2.5 text-slate-600">Instant credits on the bill, refunds, instalments, warranty or price protection, depending on the strategy</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-semibold text-slate-900">Target Audience</td>
                 <td className="px-4 py-2.5 text-slate-600">All cardholders (Prime vs Non-Prime distinction)</td>
-                <td className="px-4 py-2.5 text-slate-600">The 10,498 declining cardholders divided into Segments A, B, C, D</td>
+                <td className="px-4 py-2.5 text-slate-600">The 8,758 decliners and 4,830 dormant cardholders, grouped into four strategies; 7,191 healthy customers get no offer</td>
               </tr>
             </tbody>
           </table>
